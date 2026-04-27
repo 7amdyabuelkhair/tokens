@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Token Sales Manager</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-row">
+      <div>
+        <h1 id="titleMain">Token Sales Manager</h1>
+        <p id="titleSub">Manage token pricing, sales team, and profit in one place</p>
+      </div>
+      <button id="langToggle" class="light-btn" type="button">AR</button>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <button id="tabDashboard" class="tab active" data-tab="dashboard">Dashboard & Pricing</button>
+    <button id="tabTeam" class="tab" data-tab="team">Sales Team</button>
+    <button id="tabOwner" class="tab" data-tab="owner">Owner Revenue</button>
+  </nav>
+
+  <main>
+    <section id="dashboard" class="page active">
+      <div class="cards">
+        <article class="card">
+          <h3 id="labelDayProfit">Day Profit</h3>
+          <p id="dayProfit">0.00</p>
+        </article>
+        <article class="card">
+          <h3 id="labelTotalProfit">Total Profit</h3>
+          <p id="totalProfit">0.00</p>
+        </article>
+        <article class="card">
+          <h3 id="labelDayPayout">Team Payout Today</h3>
+          <p id="dayPayout">0.00</p>
+        </article>
+        <article class="card">
+          <h3 id="labelDayRevenue">Owner Revenue Today</h3>
+          <p id="dayRevenue">0.00</p>
+        </article>
+      </div>
+
+      <div class="panel">
+        <h2 id="pricingTitle">Token Pricing Tiers</h2>
+        <p id="pricingSub">Set tiers as ranges: first tier can be less than 100, next tier more than 100.</p>
+        <form id="tierForm" class="grid">
+          <div>
+            <label id="labelMinTokens" for="tierMinTokens">Min Tokens</label>
+            <input id="tierMinTokens" type="number" min="0" required />
+          </div>
+          <div>
+            <label id="labelTierPrice" for="tierPrice">Price Per Token (L.E)</label>
+            <input id="tierPrice" type="number" step="0.01" min="0" required />
+          </div>
+          <button id="btnAddTier" type="submit">Add Tier</button>
+        </form>
+        <table>
+          <thead>
+            <tr>
+              <th id="thMinTokens">Min Tokens</th>
+              <th id="thMaxTokens">Max Tokens</th>
+              <th id="thPriceToken">Price Per Token</th>
+              <th id="thAction">Action</th>
+            </tr>
+          </thead>
+          <tbody id="tiersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="team" class="page">
+      <div class="panel">
+        <h2 id="teamListTitle">Sales Team List</h2>
+        <form id="teamForm" class="grid">
+          <div>
+            <label id="labelMemberName" for="memberName">Name</label>
+            <input id="memberName" type="text" required />
+          </div>
+          <div>
+            <label id="labelMemberPhone" for="memberPhone">Phone (without +2)</label>
+            <input id="memberPhone" type="text" required />
+          </div>
+          <button id="btnAddMember" type="submit">Add New Person</button>
+        </form>
+        <div class="import-row">
+          <input id="teamImportFile" type="file" accept=".xlsx,.xls,.csv" />
+          <button id="teamImportBtn" type="button">Import Team Excel/CSV</button>
+        </div>
+        <div id="teamList" class="list"></div>
+      </div>
+
+      <div id="memberModal" class="modal-backdrop">
+        <div class="modal-panel">
+          <div class="modal-header">
+            <h2 id="selectedPersonTitle">Selected Person</h2>
+            <button id="closeMemberModal" class="light-btn" type="button">Close</button>
+          </div>
+          <div id="memberInfo" class="empty">Select a sales team person from the list.</div>
+
+          <form id="saleForm" class="grid">
+            <div>
+              <label id="labelSaleTokens" for="saleTokens">Tokens</label>
+              <input id="saleTokens" type="number" min="1" required />
+            </div>
+            <div>
+              <label id="labelSaleDate" for="saleDate">Date</label>
+              <input id="saleDate" type="date" required />
+            </div>
+            <div>
+              <label id="labelSalePrice" for="salePrice">Price Per Token</label>
+              <input id="salePrice" type="number" step="0.01" readonly />
+            </div>
+            <div>
+              <label id="labelSaleTotal" for="saleTotal">Total Team Price</label>
+              <input id="saleTotal" type="number" step="0.01" readonly />
+            </div>
+            <button id="btnSaleSubmit" type="submit">Add Sale For Selected Person</button>
+          </form>
+
+          <div class="filter-row">
+            <input id="historyFrom" type="date" />
+            <input id="historyTo" type="date" />
+            <button id="applyHistoryFilter" class="light-btn" type="button">Filter History</button>
+            <button id="clearHistoryFilter" class="light-btn" type="button">Clear Filter</button>
+          </div>
+
+          <h3 id="salesHistoryTitle">Sales History</h3>
+          <table>
+            <thead>
+              <tr>
+                <th id="thDate1">Date</th>
+                <th id="thTokens1">Tokens</th>
+                <th id="thPrice1">Price/Token</th>
+                <th id="thTotal1">Total Team Price</th>
+                <th id="thActions1">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="owner" class="page">
+      <div class="panel">
+        <h2 id="ownerEntryTitle">Owner Revenue Entry</h2>
+        <p id="ownerEntrySub">Profit = owner total revenue - total team payouts.</p>
+        <form id="ownerForm" class="grid">
+          <div>
+            <label id="labelOwnerRevenue" for="ownerRevenue">Total Price Owner Took (L.E)</label>
+            <input id="ownerRevenue" type="number" step="0.01" min="0" required />
+          </div>
+          <div>
+            <label id="labelOwnerDate" for="ownerDate">Date</label>
+            <input id="ownerDate" type="date" required />
+          </div>
+          <div>
+            <label id="labelOwnerNotes" for="ownerNotes">Notes (optional)</label>
+            <input id="ownerNotes" type="text" />
+          </div>
+          <button id="btnSaveOwnerRevenue" type="submit">Save Owner Revenue</button>
+        </form>
+      </div>
+
+      <div class="cards">
+        <article class="card">
+          <h3 id="labelOwnerTotalPayout">Total Team Payout</h3>
+          <p id="ownerTotalPayout">0.00</p>
+        </article>
+        <article class="card">
+          <h3 id="labelOwnerTotalRevenue">Total Owner Revenue</h3>
+          <p id="ownerTotalRevenue">0.00</p>
+        </article>
+        <article class="card">
+          <h3 id="labelOwnerCalcProfit">Calculated Total Profit</h3>
+          <p id="ownerCalculatedProfit">0.00</p>
+        </article>
+      </div>
+
+      <div class="panel">
+        <div class="filter-row">
+          <input id="ownerFrom" type="date" />
+          <input id="ownerTo" type="date" />
+          <button id="applyOwnerFilter" class="light-btn" type="button">Filter History</button>
+          <button id="clearOwnerFilter" class="light-btn" type="button">Clear Filter</button>
+          <button id="exportCsvBtn" class="light-btn" type="button">Export Daily CSV</button>
+          <button id="exportPdfBtn" class="light-btn" type="button">Export Daily PDF</button>
+        </div>
+        <h3 id="ownerHistoryTitle">Owner Revenue History</h3>
+        <table>
+          <thead>
+            <tr>
+              <th id="thDate2">Date</th>
+              <th id="thRevenue2">Total Revenue</th>
+              <th id="thNotes2">Notes</th>
+            </tr>
+          </thead>
+          <tbody id="ownerHistoryBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
